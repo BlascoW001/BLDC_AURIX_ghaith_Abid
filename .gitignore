@@ -1,0 +1,10 @@
+Debug/
+Release/
+*.o
+*.elf
+*.hex
+*.map
+.metadata/
+*.workspace*
+*.pdsprj.*.workspace
+*.pdsbak

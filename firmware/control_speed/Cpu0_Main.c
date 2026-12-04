@@ -30,7 +30,7 @@
 /*                               CONFIGURATION                                */
 /* ======================================================================*/
 
-/* ---------- Entr�es Hall (PIC : A0, A1, A2) ---------- */
+/* ---------- Entrées Hall (PIC : A0, A1, A2) ---------- */
 #define HALL_A_PORT     (&MODULE_P00)
 #define HALL_A_PIN      1
 #define HALL_B_PORT     (&MODULE_P00)
@@ -38,12 +38,12 @@
 #define HALL_C_PORT     (&MODULE_P00)
 #define HALL_C_PIN      3
 
-/* ---------- Entr�e frein (PIC : C6, pull-up, 1 = marche, 0 = frein) ---------- */
+/* ---------- Entrées frein (PIC : C6, pull-up, 1 = marche, 0 = frein) ---------- */
 #define FREIN_PORT      (&MODULE_P00)
 #define FREIN_PIN       4
 
 /* ---------- High-side : sorties PWM GTM/TOM (PIC : C0, C2, C4) ----------
- * Les 3 canaux doivent �tre sur le m�me TOM. Noms � v�rifier dans
+ * Les 3 canaux doiventtre sur le mme TOM. Noms vrifier dans
  * IfxGtm_PinMap.h de votre version d'iLLD.                                   */
 #define PWM_AH_MAP      IfxGtm_TOM0_8_TOUT0_P02_0_OUT    /* AH = P02.0 */
 #define PWM_BH_MAP      IfxGtm_TOM0_9_TOUT1_P02_1_OUT    /* BH = P02.1 */
@@ -58,12 +58,12 @@
 #define CL_PORT         (&MODULE_P02)
 #define CL_PIN          6     /* CL = P02.6 */
 
-/* ---------- Potentiom�tre : EVADC 12 bits (0..4095), broche AN36 ----------
+/* ---------- Potentiomètre : EVADC 12 bits (0..4095), broche AN36 ----------
  * (sur le PIC d'origine : canal AN3 en 10 bits)
  * Groupe et canal de AN36 : chercher "AN36" dans IfxEvadc_PinMap.h
  * ex. IfxEvadc_GxCHy_AN36_IN -> GroupId_x et ChannelId_y                   */
-#define POT_ADC_GROUP   IfxEvadc_GroupId_0        /* � remplacer par x */
-#define POT_ADC_CHANNEL IfxEvadc_ChannelId_0      /* � remplacer par y */
+#define POT_ADC_GROUP   IfxEvadc_GroupId_0        /* remplacer par x */
+#define POT_ADC_CHANNEL IfxEvadc_ChannelId_0      /* remplacer par y */
 
 /* ---------- PWM ---------- */
 #define PWM_FREQ_HZ         20000u   /* PIC : 64MHz/4/4/200 = 20 kHz          */
@@ -71,28 +71,29 @@
                                      /* Conseil : 950 pour laisser recharger  */
                                      /* les condensateurs bootstrap.          */
 
-/* ---------- Seuils potentiom�tre (ADC 12 bits = PIC 10 bits x 4) ---------- */
+
+/* ---------- Seuils potentiomtre (ADC 12 bits = PIC 10 bits x 4) ---------- */
 #define POT_ZERO        412u    /* PIC 103 : en dessous -> duty 0             */
 #define POT_FULL        3684u   /* PIC 921 : au-dessus  -> duty max           */
 
-/* ---------- Temps mort � la commutation (PIC : delay_us(2)) ---------- */
+/* ---------- Temps mort la commutation (PIC : delay_us(2)) ---------- */
 #define DEADTIME_US     2u
 
 /* ---------- Mode de freinage ----------
  * 0 = roue libre   : tous les transistors OFF
- * 1 = frein dynamique : high-side OFF, 3 low-side ON (phases court-circuit�es) */
+ * 1 = frein dynamique : high-side OFF, 3 low-side ON (phases court-circuitées) */
 #define BRAKE_MODE      1
 
 /* ---------- Mode diagnostic ----------
  * 1 = PWM permanente sur AH (P02.0), sans capteurs Hall ni frein.
  *     Low-side toujours OFF (aucun courant dans le pont).
  *     Rapport cyclique = g_potDiag (modifiable dans le code ou en direct
- *     dans la vue Expressions du d�bogueur).
- * 0 = fonctionnement normal (Hall + potentiom�tre + frein)               */
+ *     dans la vue Expressions du débogueur).
+ * 0 = fonctionnement normal (Hall + potentiomètre + frein)               */
 #define DIAG_MODE       1
 
 /* Source du rapport cyclique en mode diagnostic :
- * 1 = potentiom�tre (ADC -> g_pot)
+ * 1 = potentiomètre (ADC -> g_pot)
  * 0 = valeur fixe g_potDiag                                              */
 #define DIAG_USE_POT    1
 
@@ -126,7 +127,7 @@ static uint16  g_pot         = 0;
 static uint32  g_dutyPermil  = 0;
 static boolean g_brakeActive = FALSE;
 
-/* Valeur "potentiom�tre" utilis�e en mode diagnostic (0..4095)
+/* Valeur "potentiomètre" utilisée en mode diagnostic (0..4095)
  * 412 -> 0 %   2048 -> 50 %   3684 -> 100 %                               */
 volatile uint16 g_potDiag    = 2048;
 
@@ -143,7 +144,7 @@ static void wait_ms(uint32 ms)
     IfxStm_waitTicks(&MODULE_STM0, IfxStm_getTicksFromMilliseconds(&MODULE_STM0, ms));
 }
 
-/* Broche high-side "parqu�e" : GPIO forc� � 0 (�quivalent PWM3 duty 0 du PIC) */
+/* Broche high-side "parquée" : GPIO forcé à 0 (équivalent PWM3 duty 0 du PIC) */
 static void hs_park(uint8 phase)
 {
     Ifx_P *port = g_hs[phase].map->pin.port;
@@ -152,7 +153,7 @@ static void hs_park(uint8 phase)
     IfxPort_setPinModeOutput(port, pin, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
 }
 
-/* Broche high-side reli�e au TOM (�quivalent pin_select("CCP1OUT", ...)) */
+/* Broche high-side reliée au TOM (équivalent pin_select("CCP1OUT", ...)) */
 static void hs_route(uint8 phase)
 {
     IfxPort_setPinModeOutput(g_hs[phase].map->pin.port,
@@ -175,7 +176,7 @@ static void low_sides_on(void)
     IfxPort_setPinHigh(CL_PORT, CL_PIN);
 }
 
-/* Tout OFF : high-side parqu�s � 0 + low-side � 0 */
+/* Tout OFF : high-side parqués à 0 + low-side à 0 */
 static void all_off(void)
 {
     hs_park(PHASE_A);
@@ -184,7 +185,7 @@ static void all_off(void)
     low_sides_off();
 }
 
-/* �quivalent route_pwm_to() : une seule high-side re�oit la PWM */
+/* équivalent route_pwm_to() : une seule high-side reçoit la PWM */
 static void route_pwm_to(uint8 phase)
 {
     hs_park(PHASE_A);
@@ -193,8 +194,8 @@ static void route_pwm_to(uint8 phase)
     hs_route(phase);
 }
 
-/* �quivalent set_pwm1_duty() : m�me duty sur les 3 canaux,
- * pris en compte � la fin de la p�riode en cours (registres shadow) */
+/* équivalent set_pwm1_duty() : même duty sur les 3 canaux,
+ * pris en compte à la fin de la période en cours (registres shadow) */
 static void set_duty(uint32 permil)
 {
     uint32 ticks = (g_periodTicks * permil) / 1000u;
@@ -214,7 +215,7 @@ static uint8 read_hall(void)
     return h;
 }
 
-/* Lecture non bloquante : garde l'ancienne valeur si pas de nouveau r�sultat */
+/* Lecture non bloquante : garde l'ancienne valeur si pas de nouveau résultat */
 static uint16 read_pot(void)
 {
     Ifx_EVADC_G_RES res = IfxEvadc_Adc_getResult(&g_evadcPot);
@@ -225,7 +226,7 @@ static uint16 read_pot(void)
     return g_pot;
 }
 
-/* Potentiom�tre -> duty (en pour mille) */
+/* Potentiomètre -> duty (en pour mille) */
 static uint32 pot_to_duty(uint16 pot)
 {
     if (pot < POT_ZERO)  return 0u;
@@ -253,19 +254,19 @@ static void commutate(uint8 hall)
 /* ========================================================================== */
 static void init_gpio(void)
 {
-    /* Entr�es Hall + frein avec pull-up (PIC : port_a_pullups / port_c_pullups) */
+    /* Entrées Hall + frein avec pull-up (PIC : port_a_pullups / port_c_pullups) */
     IfxPort_setPinModeInput(HALL_A_PORT, HALL_A_PIN, IfxPort_InputMode_pullUp);
     IfxPort_setPinModeInput(HALL_B_PORT, HALL_B_PIN, IfxPort_InputMode_pullUp);
     IfxPort_setPinModeInput(HALL_C_PORT, HALL_C_PIN, IfxPort_InputMode_pullUp);
     IfxPort_setPinModeInput(FREIN_PORT,  FREIN_PIN,  IfxPort_InputMode_pullUp);
 
-    /* Low-side : sortie � 0 avant de passer en mode sortie */
+    /* Low-side : sortie à 0 avant de passer en mode sortie */
     low_sides_off();
     IfxPort_setPinModeOutput(AL_PORT, AL_PIN, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
     IfxPort_setPinModeOutput(BL_PORT, BL_PIN, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
     IfxPort_setPinModeOutput(CL_PORT, CL_PIN, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
 
-    /* High-side parqu�es � 0 d�s le d�part */
+    /* High-side parquées à 0 ds le dpart */
     hs_park(PHASE_A);
     hs_park(PHASE_B);
     hs_park(PHASE_C);
@@ -280,7 +281,7 @@ static void init_pwm(void)
     IfxGtm_enable(&MODULE_GTM);
     IfxGtm_Cmu_enableClocks(&MODULE_GTM, IFXGTM_CMU_CLKEN_FXCLK);
 
-    /* P�riode calcul�e � partir de l'horloge r�elle du GTM */
+    /* Période calculée à partir de l'horloge réelle du GTM */
     fxclk         = IfxGtm_Cmu_getFxClkFrequency(&MODULE_GTM, IfxGtm_Cmu_Fxclk_0, TRUE);
     g_periodTicks = (uint32)(fxclk / (float32)PWM_FREQ_HZ);
 
@@ -293,7 +294,7 @@ static void init_pwm(void)
         cfg.period                   = (uint16)g_periodTicks;   /* TOM = compteur 16 bits */
         cfg.dutyCycle                = 0;
         cfg.signalLevel              = Ifx_ActiveState_high;
-        cfg.synchronousUpdateEnabled = TRUE;   /* mise � jour en fin de p�riode */
+        cfg.synchronousUpdateEnabled = TRUE;   /* mise à jour en fin de période */
         cfg.pin.outputPin            = g_hs[i].map;
         cfg.pin.outputMode           = IfxPort_OutputMode_pushPull;
         cfg.pin.padDriver            = IfxPort_PadDriver_cmosAutomotiveSpeed1;
@@ -327,7 +328,7 @@ static void init_adc(void)
     chCfg.resultRegister = (IfxEvadc_ChannelResult)POT_ADC_CHANNEL;
     IfxEvadc_Adc_initChannel(&g_evadcPot, &chCfg);
 
-    /* Conversion continue : le canal se remet dans la queue apr�s chaque conversion */
+    /* Conversion continue : le canal se remet dans la queue après chaque conversion */
     IfxEvadc_Adc_addToQueue(&g_evadcPot, IfxEvadc_RequestSource_queue0, IFXEVADC_QUEUE_REFILL);
     IfxEvadc_Adc_startQueue(&g_evadcGroup, IfxEvadc_RequestSource_queue0);
 }
@@ -338,7 +339,7 @@ static void Bldc_init(void)
     init_pwm();
     init_adc();
 
-    /* Pr�charge bootstrap : high-side � 0, AL/BL/CL � 1 pendant 20 ms */
+    /* Précharge bootstrap : high-side à 0, AL/BL/CL à 1 pendant 20 ms */
     low_sides_on();
     wait_ms(20);
     all_off();
@@ -347,7 +348,7 @@ static void Bldc_init(void)
     g_brakeActive = FALSE;
 
 #if DIAG_MODE == 1
-    /* Diagnostic : low-side OFF, seule AH (P02.0) re�oit la PWM */
+    /* Diagnostic : low-side OFF, seule AH (P02.0) reçoit la PWM */
     all_off();
     route_pwm_to(PHASE_A);
 #endif
@@ -359,11 +360,11 @@ static void Bldc_init(void)
 static void Bldc_step(void)
 {
 #if DIAG_MODE == 1
-    /* Diagnostic : PWM sur P02.0 uniquement, Hall et frein ignor�s */
+    /* Diagnostic : PWM sur P02.0 uniquement, Hall et frein ignorés */
 #if DIAG_USE_POT == 1
-    g_dutyPermil = pot_to_duty(read_pot());   /* rapport cyclique = potentiom�tre */
+    g_dutyPermil = pot_to_duty(read_pot());   /* rapport cyclique = potentiomètre */
 #else
-    (void)read_pot();                         /* g_pot reste visible au d�bogueur */
+    (void)read_pot();                         /* g_pot reste visible au débogueur */
     g_dutyPermil = pot_to_duty(g_potDiag);    /* rapport cyclique = valeur fixe   */
 #endif
     set_duty(g_dutyPermil);
@@ -415,18 +416,18 @@ static void Bldc_step(void)
 /* ========================================================================== */
 /*                              MAIN (CPU0)                                   */
 /* ========================================================================== */
-/* Nom impos� par Cpu1_Main.c / Cpu2_Main.c (extern cpuSyncEvent) */
+/* Nom imposé par Cpu1_Main.c / Cpu2_Main.c (extern cpuSyncEvent) */
 IFX_ALIGN(4) IfxCpu_syncEvent cpuSyncEvent = 0;
 
 void core0_main(void)
 {
     IfxCpu_enableInterrupts();
 
-    /* Watchdogs d�sactiv�s (�quivalent NOWDT du PIC) */
+    /* Watchdogs désactivés (équivalent NOWDT du PIC) */
     IfxScuWdt_disableCpuWatchdog(IfxScuWdt_getCpuWatchdogPassword());
     IfxScuWdt_disableSafetyWatchdog(IfxScuWdt_getSafetyWatchdogPassword());
 
-    /* Synchronisation des c�urs (template ADS) */
+    /* Synchronisation des curs (template ADS) */
     IfxCpu_emitEvent(&cpuSyncEvent);
     IfxCpu_waitEvent(&cpuSyncEvent, 1);
 

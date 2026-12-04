@@ -73,7 +73,7 @@ transistor of the active phase receives PWM, the others are forced to 0.
 
 ## Build and run
 
-1. Open the project in **AURIX Development Studio** (iLLD 1.22 / TASKING).
+1. Open the project in **AURIX Development Studio** (iLLD 1.20.0 / TASKING).
 2. In `Cpu0_Main.c`, set `POT_ADC_GROUP` and `POT_ADC_CHANNEL` for AN36
    (see `IfxEvadc_PinMap.h`).
 3. Choose the mode:
@@ -91,7 +91,10 @@ transistor of the active phase receives PWM, the others are forced to 0.
 | `DUTY_MAX_PERMIL` | 1000 | Max duty (use ~950 to keep bootstrap charging) |
 | `DEADTIME_US` | 2 | Software dead-time |
 | `BRAKE_MODE` | 1 | 0 = free-wheel, 1 = dynamic brake |
-
+| `DIAG_MODE` | 1 | 1 = PWM on P02.0 only, no Hall or brake; 0 = normal operation|
+| `DIAG_USE_POT` | 1 | 1 = duty from the potentiometer; 0 = fixed value|
+ 
+Note: The firmware runs in diagnostic mode (DIAG_MODE 1): only P02.0 receives PWM, with duty set by the potentiometer, and the Hall sensors and brake are ignored.
 
 ## Known limitations / TODO
 
